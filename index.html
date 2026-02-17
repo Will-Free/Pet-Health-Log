@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>宠物健康记录</title>
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #FF9800;
+            --background-color: #f5f5f5;
+            --card-color: #ffffff;
+            --text-color: #333333;
+            --text-light: #666666;
+            --border-radius: 12px;
+            --box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            --spacing-xs: 4px;
+            --spacing-sm: 8px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+                'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+                sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .App {
+            max-width: 100vw;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: var(--spacing-md);
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--box-shadow);
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        /* Navigation */
+        .nav {
+            background-color: var(--card-color);
+            padding: var(--spacing-md);
+            box-shadow: var(--box-shadow);
+            position: sticky;
+            top: 72px;
+            z-index: 90;
+            display: flex;
+            gap: var(--spacing-md);
+            overflow-x: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .nav::-webkit-scrollbar {
+            display: none;
+        }
+
+        .nav button {
+            background: none;
+            border: none;
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--text-light);
+        }
+
+        .nav button.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* Main Content */
+        .main {
+            padding: var(--spacing-md);
+        }
+
+        /* Cards */
+        .card {
+            background-color: var(--card-color);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .card h2 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: var(--spacing-md);
+            color: var(--text-color);
+        }
+
+        .card h3 {
+            font-size: 1rem;
+            font-weight: 500;
+            margin-bottom: var(--spacing-sm);
+            color: var(--text-color);
+        }
+
+        /* Forms */
+        .form {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-xs);
+        }
+
+        .form-group label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-color);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: var(--spacing-sm);
+            border: 1px solid #e0e0e0;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            color: var(--text-color);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: var(--spacing-sm) var(--spacing-md);
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .btn-danger {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-md);
+        }
+
+        .btn-full {
+            width: 100%;
+        }
+
+        /* Lists */
+        .list {
+            list-style: none;
+        }
+
+        .list-item {
+            padding: var(--spacing-md);
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .list-item:last-child {
+            border-bottom: none;
+        }
+
+        .list-item:hover {
+            background-color: rgba(0, 0, 0, 0.02);
+        }
+
+        /* Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: var(--spacing-md);
+        }
+
+        /* Pet Card */
+        .pet-card {
+            background-color: var(--card-color);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: var(--spacing-md);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .pet-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .pet-card.selected {
+            border: 2px solid var(--primary-color);
+        }
+
+        .pet-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background-color: #e3f2fd;
+            margin: 0 auto var(--spacing-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .pet-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .pet-info {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        /* Health Records */
+        .record-item {
+            padding: var(--spacing-md);
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .record-item:last-child {
+            border-bottom: none;
+        }
+
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .record-title {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .record-date {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        .record-details {
+            font-size: 0.9rem;
+            color: var(--text-color);
+        }
+
+        /* Weight Chart */
+        .chart-container {
+            height: 300px;
+            margin: var(--spacing-md) 0;
+        }
+
+        /* Medication Reminder */
+        .reminder-card {
+            background-color: #fff3cd;
+            border-left: 4px solid var(--secondary-color);
+            padding: var(--spacing-md);
+            border-radius: 0 var(--border-radius) var(--border-radius) 0;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .reminder-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .reminder-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #856404;
+        }
+
+        .reminder-time {
+            font-size: 0.8rem;
+            color: #856404;
+        }
+
+        .reminder-details {
+            font-size: 0.9rem;
+            color: #856404;
+        }
+
+        /* Veterinarian Card */
+        .vet-card {
+            background-color: var(--card-color);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .vet-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .vet-clinic {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .vet-contact {
+            font-size: 0.9rem;
+            color: var(--text-color);
+        }
+
+        /* Footer */
+        .footer {
+            background-color: var(--card-color);
+            padding: var(--spacing-md);
+            text-align: center;
+            box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.05);
+            margin-top: var(--spacing-lg);
+        }
+
+        .footer-text {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background-color: var(--card-color);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-lg);
+            width: 90%;
+            max-width: 400px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .modal-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-light);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav {
+                padding: var(--spacing-sm);
+            }
+            
+            .nav button {
+                padding: var(--spacing-xs) var(--spacing-sm);
+                font-size: 0.8rem;
+            }
+            
+            .main {
+                padding: var(--spacing-sm);
+            }
+            
+            .card {
+                padding: var(--spacing-sm);
+            }
+            
+            .grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* Loading */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 200px;
+            font-size: 1.1rem;
+            color: var(--text-light);
+        }
+
+        /* Empty State */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: var(--spacing-xl);
+            text-align: center;
+            color: var(--text-light);
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: var(--spacing-md);
+            opacity: 0.5;
+        }
+
+        .empty-text {
+            font-size: 1.1rem;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .empty-subtext {
+            font-size: 0.9rem;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="App">
+        <!-- 头部 -->
+        <header class="header">
+            <h1>宠物健康记录</h1>
+        </header>
+
+        <!-- 导航栏 -->
+        <nav class="nav">
+            <button class="active" data-tab="pets">宠物档案</button>
+            <button data-tab="health">健康记录</button>
+            <button data-tab="medication">用药管理</button>
+            <button data-tab="weight">体重追踪</button>
+            <button data-tab="veterinarian">兽医联系</button>
+            <button data-tab="export">数据导出</button>
+        </nav>
+
+        <!-- 主要内容 -->
+        <main class="main" id="main-content">
+        </main>
+
+        <!-- 页脚 -->
+        <footer class="footer">
+            <div class="footer-text">宠物健康记录应用 © 2026</div>
+        </footer>
+    </div>
+
+    <script>
+        // 状态管理
+        let activeTab = 'pets';
+        let pets = [];
+        let selectedPet = null;
+        let healthRecords = [];
+        let medications = [];
+        let weightRecords = [];
+        let veterinarians = [];
+
+        // 从本地存储加载数据
+        function loadData() {
+            const savedPets = localStorage.getItem('pets');
+            const savedHealthRecords = localStorage.getItem('healthRecords');
+            const savedMedications = localStorage.getItem('medications');
+            const savedWeightRecords = localStorage.getItem('weightRecords');
+            const savedVeterinarians = localStorage.getItem('veterinarians');
+            
+            if (savedPets) pets = JSON.parse(savedPets);
+            if (savedHealthRecords) healthRecords = JSON.parse(savedHealthRecords);
+            if (savedMedications) medications = JSON.parse(savedMedications);
+            if (savedWeightRecords) weightRecords = JSON.parse(savedWeightRecords);
+            if (savedVeterinarians) veterinarians = JSON.parse(savedVeterinarians);
+        }
+
+        // 保存数据到本地存储
+        function saveData() {
+            localStorage.setItem('pets', JSON.stringify(pets));
+            localStorage.setItem('healthRecords', JSON.stringify(healthRecords));
+            localStorage.setItem('medications', JSON.stringify(medications));
+            localStorage.setItem('weightRecords', JSON.stringify(weightRecords));
+            localStorage.setItem('veterinarians', JSON.stringify(veterinarians));
+        }
+
+        // 格式化日期
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('zh-CN');
+        }
+
+        // 获取宠物健康记录
+        function getPetHealthRecords() {
+            if (!selectedPet) return [];
+            return healthRecords.filter(record => record.petId === selectedPet.id);
+        }
+
+        function getPetMedications() {
+            if (!selectedPet) return [];
+            return medications.filter(med => med.petId === selectedPet.id);
+        }
+
+        function getPetWeightRecords() {
+            if (!selectedPet) return [];
+            return weightRecords.filter(record => record.petId === selectedPet.id);
+        }
+
+        // 渲染宠物档案页面
+        function renderPetsPage() {
+            let html = `
+                <div class="card">
+                    <h2>我的宠物</h2>
+            `;
+
+            if (pets.length === 0) {
+                html += `
+                    <div class="empty-state">
+                        <div class="empty-icon">🐾</div>
+                        <div class="empty-text">还没有添加宠物</div>
+                        <div class="empty-subtext">点击下方按钮添加您的第一个宠物</div>
+                        <button class="btn btn-primary" onclick="showAddPetModal()">添加宠物</button>
+                    </div>
+                `;
+            } else {
+                html += '<div class="grid">';
+                pets.forEach(pet => {
+                    const isSelected = selectedPet && selectedPet.id === pet.id;
+                    
+                    let avatarContent = '';
+                    if (pet.photo) {
+                        avatarContent = `<img src="${pet.photo}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`;
+                    } else {
+                        let defaultAvatar = '🐰';
+                        if (pet.species === '狗') defaultAvatar = '🐶';
+                        else if (pet.species === '猫') defaultAvatar = '🐱';
+                        avatarContent = defaultAvatar;
+                    }
+                    
+                    html += `
+                        <div class="pet-card ${isSelected ? 'selected' : ''}" onclick="handlePetSelect('${pet.id}')">
+                            <div class="pet-avatar" style="${pet.photo ? 'padding: 0; overflow: hidden;' : ''}">${avatarContent}</div>
+                            <div class="pet-name">${pet.name}</div>
+                            <div class="pet-info">${pet.species} · ${pet.breed}</div>
+                            <div class="pet-info">${pet.age}岁 · ${pet.gender}</div>
+                            <div style="display: flex; gap: 4px; margin-top: 8px;">
+                                <button class="btn btn-outline" style="font-size: 0.7rem; flex: 1" onclick="event.stopPropagation(); showEditPetModal('${pet.id}')">编辑</button>
+                                <button class="btn btn-danger" style="font-size: 0.7rem; flex: 1" onclick="event.stopPropagation(); handleDeletePet('${pet.id}')">删除</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                html += `
+                    <button class="btn btn-primary btn-full" style="margin-top: 16px" onclick="showAddPetModal()">添加宠物</button>
+                `;
+            }
+
+            html += '</div>';
+            return html;
+        }
+
+        // 渲染宠物选择器
+        function renderPetSelector() {
+            if (pets.length === 0) {
+                return `
+                    <div class="empty-state">
+                        <div class="empty-icon">🐾</div>
+                        <div class="empty-text">还没有添加宠物</div>
+                        <div class="empty-subtext">请先到宠物档案添加您的宠物</div>
+                        <button class="btn btn-primary" onclick="activeTab='pets'; renderMainContent(); document.querySelector('[data-tab=\"pets\"]').classList.add('active'); document.querySelectorAll('.nav button').forEach((btn, i) => { if(i!==0) btn.classList.remove('active'); });">
+                            去添加宠物
+                        </button>
+                    </div>
+                `;
+            }
+
+            let html = '<div class="form-group"><label>选择宠物：</label><select id="pet-selector" onchange="handlePetSelectionChange(this.value)">';
+            html += '<option value="">-- 请选择 --</option>';
+            pets.forEach(pet => {
+                const isSelected = selectedPet && selectedPet.id === pet.id;
+                html += `<option value="${pet.id}" ${isSelected ? 'selected' : ''}>${pet.name} - ${pet.species}</option>`;
+            });
+            html += '</select></div>';
+            return html;
+        }
+
+        // 处理宠物选择器变化
+        function handlePetSelectionChange(petId) {
+            if (petId) {
+                selectedPet = pets.find(p => p.id === petId);
+            } else {
+                selectedPet = null;
+            }
+            renderMainContent();
+        }
+
+        // 渲染健康记录页面
+        function renderHealthPage() {
+            let html = '<div class="card"><h2>健康记录</h2>';
+            
+            // 添加宠物选择器
+            html += renderPetSelector();
+            
+            const petRecords = getPetHealthRecords();
+
+            if (!selectedPet) {
+                html += `
+                    <div class="empty-state" style="padding: 16px 0;">
+                        <div class="empty-icon">📋</div>
+                        <div class="empty-text">请选择一个宠物</div>
+                        <div class="empty-subtext">使用上方选择器选择要查看的宠物</div>
+                    </div>
+                `;
+            } else if (petRecords.length === 0) {
+                html += `
+                    <div class="empty-state">
+                        <div class="empty-icon">📋</div>
+                        <div class="empty-text">还没有健康记录</div>
+                        <div class="empty-subtext">点击下方按钮添加健康记录</div>
+                        <button class="btn btn-primary" onclick="showAddRecordModal()">添加记录</button>
+                    </div>
+                `;
+            } else {
+                petRecords.forEach(record => {
+                    html += `
+                        <div class="record-item">
+                            <div class="record-header">
+                                <div class="record-title">${record.title}</div>
+                                <div class="record-date">${formatDate(record.date)}</div>
+                            </div>
+                            <div class="record-details">类型: ${record.type}</div>
+                            <div class="record-details">备注: ${record.notes}</div>
+                            <div style="display: flex; gap: 4px; margin-top: 8px;">
+                                <button class="btn btn-outline" style="font-size: 0.7rem; flex: 1" onclick="showEditRecordModal('${record.id}')">编辑</button>
+                                <button class="btn btn-danger" style="font-size: 0.7rem; flex: 1" onclick="handleDeleteHealthRecord('${record.id}')">删除</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += `
+                    <button class="btn btn-primary btn-full" style="margin-top: 16px" onclick="showAddRecordModal()">添加健康记录</button>
+                `;
+            }
+
+            html += '</div>';
+            return html;
+        }
+
+        // 渲染用药管理页面
+        function renderMedicationPage() {
+            let html = '<div class="card"><h2>用药管理</h2>';
+            
+            // 添加宠物选择器
+            html += renderPetSelector();
+            
+            const petMedications = getPetMedications();
+
+            if (!selectedPet) {
+                html += `
+                    <div class="empty-state" style="padding: 16px 0;">
+                        <div class="empty-icon">💊</div>
+                        <div class="empty-text">请选择一个宠物</div>
+                        <div class="empty-subtext">使用上方选择器选择要查看的宠物</div>
+                    </div>
+                `;
+            } else if (petMedications.length === 0) {
+                html += `
+                    <div class="empty-state">
+                        <div class="empty-icon">💊</div>
+                        <div class="empty-text">还没有药物记录</div>
+                        <div class="empty-subtext">点击下方按钮添加药物记录</div>
+                        <button class="btn btn-primary" onclick="showAddMedicationModal()">添加药物</button>
+                    </div>
+                `;
+            } else {
+                petMedications.forEach(med => {
+                    html += `
+                        <div class="reminder-card">
+                            <div class="reminder-header">
+                                <div class="reminder-title">${med.name}</div>
+                                <div class="reminder-time">${med.frequency}</div>
+                            </div>
+                            <div class="reminder-details">剂量: ${med.dosage}</div>
+                            <div class="reminder-details">开始日期: ${formatDate(med.startDate)}</div>
+                            <div class="reminder-details">结束日期: ${formatDate(med.endDate)}</div>
+                            <div style="display: flex; gap: 4px; margin-top: 8px;">
+                                <button class="btn btn-outline" style="font-size: 0.7rem; flex: 1" onclick="showEditMedicationModal('${med.id}')">编辑</button>
+                                <button class="btn btn-danger" style="font-size: 0.7rem; flex: 1" onclick="handleDeleteMedication('${med.id}')">删除</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += `
+                    <button class="btn btn-primary btn-full" style="margin-top: 16px" onclick="showAddMedicationModal()">添加药物</button>
+                `;
+            }
+
+            html += '</div>';
+            return html;
+        }
+
+        // 渲染体重追踪页面
+        function renderWeightPage() {
+            let html = '<div class="card"><h2>体重追踪</h2>';
+            
+            // 添加宠物选择器
+            html += renderPetSelector();
+            
+            const petWeightRecords = getPetWeightRecords();
+
+            if (!selectedPet) {
+                html += `
+                    <div class="empty-state" style="padding: 16px 0;">
+                        <div class="empty-icon">⚖️</div>
+                        <div class="empty-text">请选择一个宠物</div>
+                        <div class="empty-subtext">使用上方选择器选择要查看的宠物</div>
+                    </div>
+                `;
+            } else if (petWeightRecords.length === 0) {
+                html += `
+                    <div class="empty-state">
+                        <div class="empty-icon">⚖️</div>
+                        <div class="empty-text">还没有体重记录</div>
+                        <div class="empty-subtext">点击下方按钮添加体重记录</div>
+                        <button class="btn btn-primary" onclick="showAddWeightModal()">添加体重记录</button>
+                    </div>
+                `;
+            } else {
+                html += '<div class="card" style="margin-top: 16px; padding: 16px;">';
+                html += '<h3>体重记录</h3>';
+                const sortedRecords = [...petWeightRecords].sort((a, b) => new Date(a.date) - new Date(b.date));
+                sortedRecords.forEach(record => {
+                    html += `
+                        <div class="record-item">
+                            <div class="record-header">
+                                <div class="record-title">${record.weight} kg</div>
+                                <div class="record-date">${formatDate(record.date)}</div>
+                            </div>
+                            <div style="display: flex; gap: 4px; margin-top: 8px;">
+                                <button class="btn btn-outline" style="font-size: 0.7rem; flex: 1" onclick="showEditWeightModal('${record.id}')">编辑</button>
+                                <button class="btn btn-danger" style="font-size: 0.7rem; flex: 1" onclick="handleDeleteWeightRecord('${record.id}')">删除</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                html += `
+                    <button class="btn btn-primary btn-full" style="margin-top: 16px" onclick="showAddWeightModal()">添加体重记录</button>
+                `;
+            }
+
+            html += '</div>';
+            return html;
+        }
+
+        // 渲染兽医联系页面
+        function renderVeterinarianPage() {
+            let html = '<div class="card"><h2>兽医联系</h2>';
+
+            if (veterinarians.length === 0) {
+                html += `
+                    <div class="empty-state">
+                        <div class="empty-icon">👩‍⚕️</div>
+                        <div class="empty-text">还没有添加兽医</div>
+                        <div class="empty-subtext">点击下方按钮添加兽医联系方式</div>
+                        <button class="btn btn-primary" onclick="showAddVetModal()">添加兽医</button>
+                    </div>
+                `;
+            } else {
+                veterinarians.forEach(vet => {
+                    html += `
+                        <div class="vet-card">
+                            <div class="vet-name">${vet.name}</div>
+                            <div class="vet-clinic">${vet.clinic}</div>
+                            <div class="vet-contact">电话: ${vet.phone}</div>
+                            <div class="vet-contact">邮箱: ${vet.email || '无'}</div>
+                            <div class="vet-contact">地址: ${vet.address || '无'}</div>
+                            <button class="btn btn-danger" style="margin-top: 8px; font-size: 0.7rem" onclick="handleDeleteVeterinarian('${vet.id}')">删除</button>
+                        </div>
+                    `;
+                });
+                html += `
+                    <button class="btn btn-primary btn-full" style="margin-top: 16px" onclick="showAddVetModal()">添加兽医</button>
+                `;
+            }
+
+            html += '</div>';
+            return html;
+        }
+
+        // 渲染数据导出页面
+        function renderExportPage() {
+            return `
+                <div class="card">
+                    <h2>数据导出</h2>
+                    <div class="empty-state">
+                        <div class="empty-icon">📤</div>
+                        <div class="empty-text">导出宠物健康数据</div>
+                        <div class="empty-subtext">数据将以JSON格式导出，包含所有宠物的健康记录</div>
+                        <button class="btn btn-primary" onclick="handleExportData()">导出数据</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 渲染主要内容
+        function renderMainContent() {
+            const mainContent = document.getElementById('main-content');
+            let html = '';
+            
+            switch (activeTab) {
+                case 'pets':
+                    html = renderPetsPage();
+                    break;
+                case 'health':
+                    html = renderHealthPage();
+                    break;
+                case 'medication':
+                    html = renderMedicationPage();
+                    break;
+                case 'weight':
+                    html = renderWeightPage();
+                    break;
+                case 'veterinarian':
+                    html = renderVeterinarianPage();
+                    break;
+                case 'export':
+                    html = renderExportPage();
+                    break;
+            }
+            
+            mainContent.innerHTML = html;
+        }
+
+        // 处理标签切换
+        document.querySelectorAll('.nav button').forEach(button => {
+            button.addEventListener('click', function() {
+                document.querySelectorAll('.nav button').forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+                activeTab = this.getAttribute('data-tab');
+                renderMainContent();
+            });
+        });
+
+        // 处理宠物选择
+        function handlePetSelect(petId) {
+            selectedPet = pets.find(p => p.id === petId);
+            renderMainContent();
+        }
+
+        // 处理删除宠物
+        function handleDeletePet(petId) {
+            if (confirm('确定要删除这个宠物吗？这将同时删除所有相关记录。')) {
+                pets = pets.filter(pet => pet.id !== petId);
+                healthRecords = healthRecords.filter(record => record.petId !== petId);
+                medications = medications.filter(med => med.petId !== petId);
+                weightRecords = weightRecords.filter(record => record.petId !== petId);
+                if (selectedPet && selectedPet.id === petId) {
+                    selectedPet = null;
+                }
+                saveData();
+                renderMainContent();
+            }
+        }
+
+        // 处理删除健康记录
+        function handleDeleteHealthRecord(recordId) {
+            if (confirm('确定要删除这条记录吗？')) {
+                healthRecords = healthRecords.filter(record => record.id !== recordId);
+                saveData();
+                renderMainContent();
+            }
+        }
+
+        // 处理删除药物
+        function handleDeleteMedication(medId) {
+            if (confirm('确定要删除这条药物记录吗？')) {
+                medications = medications.filter(med => med.id !== medId);
+                saveData();
+                renderMainContent();
+            }
+        }
+
+        // 处理删除体重记录
+        function handleDeleteWeightRecord(recordId) {
+            if (confirm('确定要删除这条体重记录吗？')) {
+                weightRecords = weightRecords.filter(record => record.id !== recordId);
+                saveData();
+                renderMainContent();
+            }
+        }
+
+        // 处理删除兽医
+        function handleDeleteVeterinarian(vetId) {
+            if (confirm('确定要删除这个兽医吗？')) {
+                veterinarians = veterinarians.filter(vet => vet.id !== vetId);
+                saveData();
+                renderMainContent();
+            }
+        }
+
+        // 导出数据
+        function handleExportData() {
+            const data = {
+                pets,
+                healthRecords,
+                medications,
+                weightRecords,
+                veterinarians,
+                exportDate: new Date().toISOString()
+            };
+            
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            const now = new Date();
+            const dateStr = now.getFullYear() + '-' + 
+                           String(now.getMonth() + 1).padStart(2, '0') + '-' + 
+                           String(now.getDate()).padStart(2, '0');
+            link.download = 'pet-health-data-' + dateStr + '.json';
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // 模态框函数
+        function showAddPetModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.id = 'add-pet-modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 class="modal-title">添加宠物</h3>
+                        <button class="modal-close" onclick="closeModal('add-pet-modal')">×</button>
+                    </div>
+                    <form class="form" id="add-pet-form">
+                        <div class="form-group">
+                            <label>宠物照片</label>
+                            <input type="file" name="photo" accept="image/*" id="add-pet-photo">
+                            <div id="add-pet-photo-preview" style="margin-top: 8px; text-align: center;"></div>
+                        </div>
+                        <div class="form-group">
+                            <label>宠物名称</label>
+                            <input type="text" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>物种</label>
+                            <select name="species" required>
+                                <option value="">请选择</option>
+                                <option value="狗">狗</option>
+                                <option value="猫">猫</option>
+                                <option value="兔子">兔子</option>
+                                <option value="其他">其他</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>品种</label>
+                            <input type="text" name="breed" required>
+                        </div>
+                        <div class="form-group">
+                            <label>年龄</label>
+                            <input type="number" name="age" required>
+                        </div>
+                        <div class="form-group">
+                            <label>性别</label>
+                            <select name="gender" required>
+                                <option value="">请选择</option>
+                                <option value="公">公</option>
+                                <option value="母">母</option>
+                            </select>
+                        </div>
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-outline" onclick="closeModal('add-pet-modal')">取消</button>
+                            <button type="submit" class="btn btn-primary">保存</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            
+            let uploadedPhoto = null;
+            
+            document.getElementById('add-pet-photo').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        uploadedPhoto = event.target.result;
+                        document.getElementById('add-pet-photo-preview').innerHTML = 
+                            `<img src="${uploadedPhoto}" style="width: 100px; height: 100px; object-fit: cover; border-radius: 50%;">`;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            document.getElementById('add-pet-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(this);
+                const pet = {
+                    id: Date.now().toString(),
+                    name: formData.get('name'),
+                    species: formData.get('species'),
+                    breed: formData.get('breed'),
+                    age: formData.get('age'),
+                    gender: formData.get('gender'),
+                    photo: uploadedPhoto
+                };
+                pets.push(pet);
+                saveData();
+                closeModal('add-pet-modal');
+                renderMainContent();
+            });
+        }
+
+        function showEditPetModal(petId) {
+            const pet = pets.find(p => p.id === petId);
+            if (!pet) return;
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.id = 'edit-pet-modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 class="modal-title">编辑宠物</h3>
+                        <button class="modal-close" onclick="closeModal('edit-pet-modal')">×</button>
+                    </div>
+                    <form class="form" id="edit-pet-form">
+                        <div class="form-group">
+                            <label>宠物照片</label>
+                            <input type="file" name="photo" accept="image/*" id="edit-pet-photo">
+                            <div id="edit-pet-photo-preview" style="margin-top: 8px; text-align: center;">
+                                ${pet.photo ? `<img src="${pet.photo}" style="width: 100px; height: 100px; object-fit: cover; border-radius: 50%;">` : ''}
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>宠物名称</label>
+                            <input type="text" name="name" value="${pet.name}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>物种</label>
+                            <select name="species" required>
+                                <option value="">请选择</option>
+                                <option value="狗" ${pet.species === '狗' ? 'selected' : ''}>狗</option>
+                                <option value="猫" ${pet.species === '猫' ? 'selected' : ''}>猫</option>
+                                <option value="兔子" ${pet.species === '兔子' ? 'selected' : ''}>兔子</option>
+                                <option value="其他" ${pet.species === '其他' ? 'selected' : ''}>其他</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>品种</label>
+                            <input type="text" name="breed" value="${pet.breed}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>年龄</label>
+                            <input type="number" name="age" value="${pet.age}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>性别</label>
+                            <select name="gender" required>
+                                <option value="">请选择</option>
+                                <option value="公" ${pet.gender === '公' ? 'selected' : ''}>公</option>
+                                <option value="母" ${pet.gender === '母' ? 'selected' : ''}>母</option>
+                            </select>
+                        </div>
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-outline" onclick="closeModal('edit-pet-modal')">取消</button>
+                            <button type="submit" class="btn btn-primary">保存</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            
+            let uploadedPhoto = pet.photo || null;
+            
+            document.getElementById('edit-pet-photo').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        uploadedPhoto = event.target.result;
+                        document.getElementById('edit-pet-photo-preview').innerHTML = 
+                            `<img src="${uploadedPhoto}" style="width: 100px; height: 100px; object-fit: cover; border-radius: 50%;">`;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            document.getElementById('edit-pet-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(this);
+                const petIndex = pets.findIndex(p => p.id === petId);
+                if (petIndex !== -1) {
+                    pets[petIndex] = {
+                        ...pets[petIndex],
+                        name: formData.get('name'),
+                        species: formData.get('species'),
+                        breed: formData.get('breed'),
+                        age: formData.get('age'),
+                        gender: formData.get('gender'),
+                        photo: uploadedPhoto
+                    };
+                    if (selectedPet && selectedPet.id === petId) {
+                        selectedPet = pets[petIndex];
+                    }
+                    saveData();
+                    closeModal('edit-pet-modal');
+                    renderMainContent();
+                }
+            });
+        }
+
+        function showAddRecordModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.id = 'add-record-modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 class="modal-title">添加健康记录</h3>
+                        <button class="modal-close" onclick="closeModal('add-record-modal')">×</button>
+                    </div>
+                    <form class="form" id="add-record-form">
+                        <div class="form-group">
+                            <label>记录类型</label>
+                            <select name="type" required>
+                                <option value="">请选择</option>
+                                <option value="疫苗接种">疫苗接种</option>
+                                <option value="驱虫">驱虫</option>
+                                <option value="体检">体检</option>
+                                <option value="疾病治疗">疾病治疗</option>
+                                <option value="其他">其他</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>标题</label>
+                            <input type="text" name="title" required>
+                        </div>
+                        <div class="form-group">
+                            <label>日期</label>
+                            <input type="date" name="date" required>
+                        </div>
+                        <div class="form-group">
+                            <label>备注</label>
+                            <textarea name="notes"></textarea>
+                        </div>
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-outline" onclick="closeModal('add-record-modal')">取消</button>
+                            <button type="submit" class="btn btn-primary">保存</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            
+            document.getElementById('add-record-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(this);
+                const record = {
+                    id: Date.now().toString(),
+                    petId: selectedPet.id,
+                    type: formData.get('type'),
+                    title: formData.get('title'),
+                    date: formData.get('date'),
+                    notes: formData.get('notes') || ''
+                };
+                healthRecords.push(record);
+                saveData();
+                closeModal('add-record-modal');
+                renderMainContent();
+            });
+        }
+
+        function showEditRecordModal(recordId) {
+            const record = healthRecords.find(r => r.id === recordId);
+            if (!record) return;
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.id = 'edit-record-modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 class="modal-title">编辑健康记录</h3>
+                        <button class="modal-close" onclick="closeModal('edit-record-modal')">×</button>
+                    </div>
+                    <form class="form" id="edit-record-form">
+                        <div class="form-group">
+                            <label>记录类型</label>
+                            <select name="type" required>
+                                <option value="">请选择</option>
+                                <option value="疫苗接种" ${record.type === '疫苗接种' ? 'selected' : ''}>疫苗接种</option>
+                                <option value="驱虫" ${record.type === '驱虫' ? 'selected' : ''}>驱虫</option>
+                                <option value="体检" ${record.type === '体检' ? 'selected' : ''}>体检</option>
+                                <option value="疾病治疗" ${record.type === '疾病治疗' ? 'selected' : ''}>疾病治疗</option>
+                                <option value="其他" ${record.type === '其他' ? 'selected' : ''}>其他</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>标题</label>
+                            <input type="text" name="title" value="${record.title}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>日期</label>
+                            <input type="date" name="date" value="${record.date}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>备注</label>
+                            <textarea name="notes">${record.notes}</textarea>
+                        </div>
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-outline" onclick="closeModal('edit-record-modal')">取消</button>
+                            <button type="submit" class="btn btn-primary">保存</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            
+            document.getElementById('edit-record-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(this);
+                const recordIndex = healthRecords.findIndex(r => r.id === recordId);
+                if (recordIndex !== -1) {
+                    healthRecords[recordIndex] = {
+                        ...healthRecords[recordIndex],
+                        type: formData.get('type'),
+                        title: formData.get('title'),
+                        date: formData.get('date'),
+                        notes: formData.get('notes') || ''
+                    };
+                    saveData();
+                    closeModal('edit-record-modal');
+                    renderMainContent();
+                }
+            });
+        }
+
+        function showAddMedicationModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.id = 'add-medication-modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 class="modal-title">添加药物</h3>
+                        <button class="modal-close" onclick="closeModal('add-medication-modal')">×</button>
+                    </div>
+                    <form class="form" id="add-medication-form">
+                        <div class="form-group">
+                            <label>药物名称</label>
+                            <input type="text" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>剂量</label>
+                            <input type="text" name="dosage" required>
+                        </div>
+                        <div class="form-group">
+                            <label>用药频率</label>
+                            <input type="text" name="frequency" required>
+                        </div>
+                        <div class="form-group">
+                            <label>开始日期</label>
+                            <input type="date" name="startDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>结束日期</label>
+                            <input type="date" name="endDate" required>
+                        </div>
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-outline" onclick="closeModal('add-medication-modal')">取消</button>
+                            <button type="submit" class="btn btn-primary">保存</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            
+            document.getElementById('add-medication-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(this);
+                const medication = {
+                    id: Date.now().toString(),
+                    petId: selectedPet.id,
+                    name: formData.get('name'),
+                    dosage: formData.get('dosage'),
+                    frequency: formData.get('frequency'),
+                    startDate: formData.get('startDate'),
+                    endDate: formData.get('endDate')
+                };
+                medications.push(medication);
+                saveData();
+                closeModal('add-medication-modal');
+                renderMainContent();
+            });
+        }
+
+        function showEditMedicationModal(medId) {
+            const med = medications.find(m => m.id === medId);
+            if (!med) return;
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.id = 'edit-medication-modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 class="modal-title">编辑药物</h3>
+                        <button class="modal-close" onclick="closeModal('edit-medication-modal')">×</button>
+                    </div>
+                    <form class="form" id="edit-medication-form">
+                        <div class="form-group">
+                            <label>药物名称</label>
+                            <input type="text" name="name" value="${med.name}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>剂量</label>
+                            <input type="text" name="dosage" value="${med.dosage}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>用药频率</label>
+                            <input type="text" name="frequency" value="${med.frequency}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>开始日期</label>
+                            <input type="date" name="startDate" value="${med.startDate}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>结束日期</label>
+                            <input type="date" name="endDate" value="${med.endDate}" required>
+                        </div>
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-outline" onclick="closeModal('edit-medication-modal')">取消</button>
+                            <button type="submit" class="btn btn-primary">保存</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            
+            document.getElementById('edit-medication-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(this);
+                const medIndex = medications.findIndex(m => m.id === medId);
+                if (medIndex !== -1) {
+                    medications[medIndex] = {
+                        ...medications[medIndex],
+                        name: formData.get('name'),
+                        dosage: formData.get('dosage'),
+                        frequency: formData.get('frequency'),
+                        startDate: formData.get('startDate'),
+                        endDate: formData.get('endDate')
+                    };
+                    saveData();
+                    closeModal('edit-medication-modal');
+                    renderMainContent();
+                }
+            });
+        }
+
+        function showAddWeightModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.id = 'add-weight-modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 class="modal-title">添加体重记录</h3>
+                        <button class="modal-close" onclick="closeModal('add-weight-modal')">×</button>
+                    </div>
+                    <form class="form" id="add-weight-form">
+                        <div class="form-group">
+                            <label>日期</label>
+                            <input type="date" name="date" required>
+                        </div>
+                        <div class="form-group">
+                            <label>体重 (kg)</label>
+                            <input type="number" step="0.1" name="weight" required>
+                        </div>
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-outline" onclick="closeModal('add-weight-modal')">取消</button>
+                            <button type="submit" class="btn btn-primary">保存</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            
+            document.getElementById('add-weight-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(this);
+                const record = {
+                    id: Date.now().toString(),
+                    petId: selectedPet.id,
+                    date: formData.get('date'),
+                    weight: formData.get('weight')
+                };
+                weightRecords.push(record);
+                saveData();
+                closeModal('add-weight-modal');
+                renderMainContent();
+            });
+        }
+
+        function showEditWeightModal(recordId) {
+            const record = weightRecords.find(r => r.id === recordId);
+            if (!record) return;
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.id = 'edit-weight-modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 class="modal-title">编辑体重记录</h3>
+                        <button class="modal-close" onclick="closeModal('edit-weight-modal')">×</button>
+                    </div>
+                    <form class="form" id="edit-weight-form">
+                        <div class="form-group">
+                            <label>日期</label>
+                            <input type="date" name="date" value="${record.date}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>体重 (kg)</label>
+                            <input type="number" step="0.1" name="weight" value="${record.weight}" required>
+                        </div>
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-outline" onclick="closeModal('edit-weight-modal')">取消</button>
+                            <button type="submit" class="btn btn-primary">保存</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            
+            document.getElementById('edit-weight-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(this);
+                const recordIndex = weightRecords.findIndex(r => r.id === recordId);
+                if (recordIndex !== -1) {
+                    weightRecords[recordIndex] = {
+                        ...weightRecords[recordIndex],
+                        date: formData.get('date'),
+                        weight: formData.get('weight')
+                    };
+                    saveData();
+                    closeModal('edit-weight-modal');
+                    renderMainContent();
+                }
+            });
+        }
+
+        function showAddVetModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.id = 'add-vet-modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 class="modal-title">添加兽医</h3>
+                        <button class="modal-close" onclick="closeModal('add-vet-modal')">×</button>
+                    </div>
+                    <form class="form" id="add-vet-form">
+                        <div class="form-group">
+                            <label>兽医姓名</label>
+                            <input type="text" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>诊所名称</label>
+                            <input type="text" name="clinic" required>
+                        </div>
+                        <div class="form-group">
+                            <label>联系电话</label>
+                            <input type="tel" name="phone" required>
+                        </div>
+                        <div class="form-group">
+                            <label>邮箱</label>
+                            <input type="email" name="email">
+                        </div>
+                        <div class="form-group">
+                            <label>地址</label>
+                            <textarea name="address"></textarea>
+                        </div>
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-outline" onclick="closeModal('add-vet-modal')">取消</button>
+                            <button type="submit" class="btn btn-primary">保存</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            
+            document.getElementById('add-vet-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(this);
+                const vet = {
+                    id: Date.now().toString(),
+                    name: formData.get('name'),
+                    clinic: formData.get('clinic'),
+                    phone: formData.get('phone'),
+                    email: formData.get('email') || '',
+                    address: formData.get('address') || ''
+                };
+                veterinarians.push(vet);
+                saveData();
+                closeModal('add-vet-modal');
+                renderMainContent();
+            });
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        // 初始化应用
+        loadData();
+        renderMainContent();
+    </script>
+</body>
+</html>
